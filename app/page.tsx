@@ -8,17 +8,14 @@ import { CtaDownload, HeroDownload } from './DownloadSection'
 import { FeatureScroll, type Feature } from './FeatureScroll'
 import { HeroCarousel } from './HeroCarousel'
 
-type ScreenId = 'hq' | 'dates' | 'plan' | 'crew' | 'feed' | 'lodging' | 'transport' | 'meals' | 'groceries' | 'activities'
+type ScreenId = 'hq' | 'dates' | 'lodging' | 'transport' | 'meals' | 'groceries' | 'activities'
 
-const HERO_SCREENS: ScreenId[] = ['hq', 'dates', 'plan', 'crew', 'feed', 'lodging']
+const HERO_SCREENS: ScreenId[] = ['hq', 'dates', 'lodging', 'meals', 'transport', 'groceries']
 
 function screenNames(messages: Messages): Record<ScreenId, string> {
   return {
     hq: messages.screenHq,
     dates: messages.screenDates,
-    plan: messages.screenPlan,
-    crew: messages.screenCrew,
-    feed: messages.screenFeed,
     lodging: messages.screenLodging,
     transport: messages.screenTransport,
     meals: messages.screenMeals,

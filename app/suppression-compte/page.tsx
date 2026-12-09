@@ -61,7 +61,7 @@ export default function AccountDeletion() {
           <li>vos participations à tous les Komos, ainsi que vos disponibilités et vos votes</li>
           <li>
             les Komos que vous avez créés et choisi de supprimer, avec tout leur contenu, y compris
-            les photos de leur album
+            leurs photos
           </li>
           <li>l&apos;identifiant de notification enregistré pour chacun de vos appareils</li>
         </ul>
@@ -71,9 +71,9 @@ export default function AccountDeletion() {
         <p>
           Les Komos que vous avez choisi de transférer continuent d&apos;exister sous la
           responsabilité de leur nouvel organisateur. Le contenu que vous y aviez ajouté — repas,
-          activités, trajets, hébergements, et les photos déposées dans l&apos;album — y reste, sans
-          plus être rattaché à votre compte. Si vous ne souhaitez pas y laisser vos photos,
-          supprimez-les depuis l&apos;album avant de supprimer votre compte.
+          activités, trajets, hébergements et leurs photos — y reste, sans plus être rattaché à
+          votre compte. Si vous ne souhaitez pas y laisser vos photos, supprimez-les avant de
+          supprimer votre compte, ou écrivez-nous.
         </p>
         <p>
           Nous ne conservons aucune sauvegarde nominative au-delà de la suppression, hormis ce

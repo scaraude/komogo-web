@@ -32,7 +32,7 @@ export default function Terms() {
 
       <p className="mb-10 text-[15px] leading-[1.6] text-muted">
         Komogo sert à organiser un séjour à plusieurs : les dates, le logement, les trajets, les
-        repas, les photos du week-end. En créant un compte ou en rejoignant un Komo, vous acceptez
+        repas, les courses. En créant un compte ou en rejoignant un Komo, vous acceptez
         ces conditions. Si vous n&apos;en voulez pas, n&apos;utilisez pas l&apos;application.
       </p>
 
