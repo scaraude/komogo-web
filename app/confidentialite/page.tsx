@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Comment Komogo collecte, utilise et protège vos données personnelles.",
 }
 
-const LAST_UPDATED = '18 septembre 2026'
+const LAST_UPDATED = '9 décembre 2026'
 const CONTACT_EMAIL = 'ludovic@komogo.fr'
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -58,16 +58,19 @@ export default function PrivacyPolicy() {
           disponibilités, repas, courses, activités, hébergements, trajets et votes.
         </p>
         <p>
-          <strong className="text-ink">Les photos de l&apos;album.</strong> Chaque événement dispose
-          d&apos;un album partagé. Les photos que vous y déposez sont stockées sur nos serveurs et
-          visibles par tous les participants de cet événement, qui peuvent les aimer, les
-          enregistrer sur leur téléphone ou les partager. Nous lisons la date de prise de vue
-          inscrite dans le fichier pour classer l&apos;album chronologiquement. Avant l&apos;envoi,
-          l&apos;application retire du fichier les coordonnées de géolocalisation que votre appareil
-          y avait inscrites ; les informations techniques restantes — date, orientation, modèle
-          d&apos;appareil — sont conservées telles quelles. Vous pouvez supprimer vos photos à tout
-          moment ; la personne qui a créé l&apos;événement peut également supprimer celles de son
-          album.
+          <strong className="text-ink">Les photos de logement.</strong> Vous pouvez ajouter des
+          photos à un logement proposé dans un événement. Elles sont stockées sur nos serveurs,
+          sous une adresse impossible à deviner et non indexée, et s&apos;affichent pour les
+          participants de cet événement. Toute personne qui obtiendrait l&apos;adresse exacte
+          d&apos;une photo pourrait l&apos;afficher : n&apos;y mettez rien de personnel. Elles sont
+          supprimées avec le logement.
+        </p>
+        <p>
+          <strong className="text-ink">Les photos de l&apos;ancien album.</strong> L&apos;album
+          photo a été retiré de l&apos;application en décembre 2026. Les photos qui y avaient été
+          déposées restent dans un espace privé, accessible aux seuls participants de
+          l&apos;événement, jusqu&apos;à leur suppression définitive. Écrivez-nous pour faire
+          supprimer les vôtres plus tôt.
         </p>
         <p>
           <strong className="text-ink">Les notifications.</strong> Si vous les acceptez,
@@ -99,10 +102,8 @@ export default function PrivacyPolicy() {
         <p>
           <strong className="text-ink">Vos photos.</strong> L&apos;application demande
           l&apos;autorisation d&apos;ouvrir votre photothèque pour que vous puissiez choisir votre
-          photo de profil ou déposer des photos dans un album. Nous ne parcourons pas votre
-          photothèque : seules les photos que vous sélectionnez nous sont envoyées. Une autorisation
-          d&apos;enregistrement est demandée séparément si vous voulez récupérer dans votre galerie
-          une photo de l&apos;album.
+          photo de profil ou ajouter des photos à un logement. Nous ne parcourons pas votre
+          photothèque : seules les photos que vous sélectionnez nous sont envoyées.
         </p>
         <p>
           <strong className="text-ink">L&apos;appareil photo.</strong> Uniquement si vous choisissez
@@ -132,7 +133,7 @@ export default function PrivacyPolicy() {
       <Section title="Qui y a accès">
         <p>
           <strong className="text-ink">Les autres participants.</strong> Votre pseudo, votre photo
-          de profil, ce que vous renseignez et les photos que vous déposez dans l&apos;album sont
+          de profil, ce que vous renseignez et les photos de logement que vous ajoutez sont
           visibles par les personnes ayant rejoint le même événement. Un événement n&apos;est
           accessible que par son lien d&apos;invitation : il n&apos;est ni public, ni indexé, ni
           consultable par recherche.
@@ -173,15 +174,14 @@ export default function PrivacyPolicy() {
           participations sont effacés définitivement.
         </p>
         <p>
-          Les événements que vous avez créés sont soit supprimés avec leur contenu — photos de
-          l&apos;album comprises — soit transférés à un autre participant si vous choisissez cette
+          Les événements que vous avez créés sont soit supprimés avec leur contenu — photos
+          comprises — soit transférés à un autre participant si vous choisissez cette
           option au moment de la suppression.
         </p>
         <p>
-          Les photos que vous avez déposées dans l&apos;album d&apos;un événement qui continue
-          d&apos;exister sans vous y restent, détachées de votre nom, pour les autres participants.
-          Si vous ne le souhaitez pas, supprimez-les depuis l&apos;album avant de supprimer votre
-          compte.
+          Les photos que vous avez ajoutées à un événement qui continue d&apos;exister sans vous y
+          restent, détachées de votre nom, pour les autres participants. Si vous ne le souhaitez
+          pas, supprimez-les avant de supprimer votre compte, ou écrivez-nous.
         </p>
       </Section>
 
@@ -219,9 +219,9 @@ export default function PrivacyPolicy() {
         <p>
           Les échanges entre votre appareil et nos serveurs sont chiffrés. L&apos;accès aux données
           est contrôlé ligne par ligne au niveau de la base : vous ne pouvez lire que les événements
-          que vous avez rejoints. Les photos des albums sont stockées dans un espace privé : elles
-          ne sont accessibles ni par une adresse publique, ni par une autre personne que les
-          participants de l&apos;événement.
+          que vous avez rejoints. Les photos de l&apos;ancien album sont stockées dans un espace
+          privé : elles ne sont accessibles ni par une adresse publique, ni par une autre personne
+          que les participants de l&apos;événement.
         </p>
       </Section>
 
