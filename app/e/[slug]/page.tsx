@@ -1,18 +1,61 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getEventPreview } from '@/lib/event-preview'
+import { getItemPreview } from '@/lib/item-preview'
+import { itemDescription } from '@/lib/item-poster'
+import { itemImagePath, sharedItemOf, sharedItemQuery } from '@/lib/shared-item'
 import { formatEventDates } from '@/lib/format'
 import { clientEnv } from '@/lib/env/client'
 import { alreadyIn, messagesFor } from '@/lib/messages'
 import { requestLocale } from '@/lib/request-locale'
 import { OpenInApp } from './OpenInApp'
 
-export default async function EventInterstitialPage({
-  params,
-}: {
+type PageProps = {
   params: Promise<{ slug: string }>
-}) {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+function previewMetadata(title: string, description: string, image: string): Metadata {
+  return {
+    title,
+    description,
+    openGraph: { title, description, images: [{ url: image, width: 1200, height: 630 }] },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
+  }
+}
+
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { slug } = await params
+  const shared = sharedItemOf(await searchParams)
+
+  if (shared) {
+    const item = await getItemPreview(slug, shared.module, shared.item).catch((error: unknown) => {
+      console.error(error)
+      return null
+    })
+    if (item) {
+      return previewMetadata(
+        `${item.title} · ${item.komo_title}`,
+        itemDescription(item),
+        `${clientEnv.siteUrl}${itemImagePath(slug, shared)}`,
+      )
+    }
+  }
+
+  const event = await getEventPreview(slug)
+  if (!event) return {}
+
+  return previewMetadata(
+    `${event.title} · Komogo`,
+    event.destination ? `Rejoins l'event à ${event.destination} !` : `Rejoins l'event sur Komogo !`,
+    `${clientEnv.siteUrl}/api/og/${slug}`,
+  )
+}
+
+export default async function EventInterstitialPage({ params, searchParams }: PageProps) {
+  const { slug } = await params
+  const itemQuery = sharedItemQuery(sharedItemOf(await searchParams))
   const event = await getEventPreview(slug)
   if (!event) notFound()
 
@@ -71,7 +114,7 @@ export default async function EventInterstitialPage({
           </div>
         )}
 
-        <OpenInApp slug={slug} inviteUrl={inviteUrl} messages={messages} />
+        <OpenInApp slug={slug} itemQuery={itemQuery} inviteUrl={inviteUrl} messages={messages} />
       </section>
     </main>
   )

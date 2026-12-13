@@ -32,6 +32,11 @@ const eslintConfig = defineConfig([
     files: ["lib/env/**", "test-e2e.mjs"],
     rules: { "no-restricted-syntax": "off" },
   },
+  // Les images Open Graph sont dessinées par Satori, qui ne connaît que <img>.
+  {
+    files: ["app/api/og/**"],
+    rules: { "@next/next/no-img-element": "off" },
+  },
 ]);
 
 export default eslintConfig;
