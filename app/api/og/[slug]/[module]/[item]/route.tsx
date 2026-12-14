@@ -15,7 +15,6 @@ const INK = '#2B1B16'
 const INK_MID = '#5C4A42'
 const INK_SOFT = '#8A6A5E'
 const PAPER = '#FFFDF7'
-const BRAND = '#DF402A'
 const LODGING_SHADE = 'rgba(30,58,36,0.55)'
 
 const SECTION_COLORS: Record<ItemModule, string> = {
@@ -37,7 +36,15 @@ const ICON_PATHS: Record<ItemModule, string[]> = {
   lodging: ['M3 11 12 4l9 7v9H3z', 'M10 20v-6h4v6'],
 }
 
+const LOGO_WIDTH = 150
+const LOGO_HEIGHT = 106
+
 const fontFile = (name: string) => readFile(join(process.cwd(), 'assets/fonts', name))
+
+const logoDataUrl = () =>
+  readFile(join(process.cwd(), 'assets/brand', 'komogo-logo.png')).then(
+    (data) => `data:image/png;base64,${data.toString('base64')}`,
+  )
 
 export async function GET(
   _req: Request,
@@ -50,14 +57,15 @@ export async function GET(
   if (!preview) return new Response(null, { status: 404 })
 
   const poster = posterOf(preview)
-  const [baloo, nunitoBold, nunitoExtraBold, photo] = await Promise.all([
+  const [baloo, nunitoBold, nunitoExtraBold, logo, photo] = await Promise.all([
     fontFile('Baloo2_800ExtraBold.ttf'),
     fontFile('Nunito_700Bold.ttf'),
     fontFile('Nunito_800ExtraBold.ttf'),
+    logoDataUrl(),
     poster.photoUrl ? loadPhoto(poster.photoUrl) : Promise.resolve(null),
   ])
 
-  return new ImageResponse(<PosterImage poster={poster} photo={photo} />, {
+  return new ImageResponse(<PosterImage poster={poster} photo={photo} logo={logo} />, {
     width: WIDTH,
     height: HEIGHT,
     fonts: [
@@ -69,7 +77,7 @@ export async function GET(
   })
 }
 
-function PosterImage({ poster, photo }: { poster: Poster; photo: string | null }) {
+function PosterImage({ poster, photo, logo }: { poster: Poster; photo: string | null; logo: string }) {
   const color = SECTION_COLORS[poster.module]
   const roomy = poster.quote == null
   return (
@@ -86,18 +94,13 @@ function PosterImage({ poster, photo }: { poster: Poster; photo: string | null }
     >
       {photo ? <PhotoSide photo={photo} /> : <ColorSide poster={poster} color={color} />}
       <InfoSide poster={poster} color={color} roomy={roomy} />
-      <div
-        style={{
-          position: 'absolute',
-          right: 40,
-          bottom: 26,
-          fontFamily: 'Baloo',
-          fontSize: 30,
-          color: BRAND,
-        }}
-      >
-        komogo
-      </div>
+      <img
+        src={logo}
+        alt=""
+        width={LOGO_WIDTH}
+        height={LOGO_HEIGHT}
+        style={{ position: 'absolute', right: 34, bottom: 26 }}
+      />
     </div>
   )
 }
@@ -164,14 +167,14 @@ function ColorSide({ poster, color }: { poster: Poster; color: string }) {
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 12,
+          gap: 16,
           fontWeight: 800,
-          fontSize: 24,
-          letterSpacing: 3.8,
+          fontSize: 38,
+          letterSpacing: 4,
           textTransform: 'uppercase',
         }}
       >
-        <SectionIcon module={poster.module} size={30} color="#fff" />
+        <SectionIcon module={poster.module} size={46} color="#fff" />
         {poster.kindLabel}
       </div>
       {showsTitle ? (
@@ -180,9 +183,9 @@ function ColorSide({ poster, color }: { poster: Poster; color: string }) {
             fontFamily: 'Baloo',
             fontSize: titleFontSize(poster.title),
             lineHeight: 1,
-            marginTop: 16,
+            marginTop: 22,
             display: 'block',
-            lineClamp: 4,
+            lineClamp: 3,
           }}
         >
           {poster.title}
@@ -232,7 +235,7 @@ function InfoSide({ poster, color, roomy }: { poster: Poster; color: string; roo
         display: 'flex',
         flexDirection: 'column',
         justifyContent: roomy ? 'center' : 'flex-start',
-        padding: roomy ? '44px 52px 64px' : '44px 52px 70px',
+        padding: roomy ? '44px 52px 110px' : '44px 52px 70px',
       }}
     >
       {poster.headline ? (
@@ -264,7 +267,7 @@ function InfoSide({ poster, color, roomy }: { poster: Poster; color: string; roo
               lineClamp: 1,
             }}
           >
-            {stop.place}
+            {index > 0 && !poster.stops.some((other) => other.time) ? `→ ${stop.place}` : stop.place}
           </span>
         </div>
       ))}
@@ -286,6 +289,7 @@ function InfoSide({ poster, color, roomy }: { poster: Poster; color: string; roo
             lineHeight: 1.22,
             color: INK_MID,
             paddingLeft: 26,
+            marginRight: LOGO_WIDTH + 10,
             borderLeft: `8px solid ${color}`,
             display: 'block',
             lineClamp: 3,
@@ -332,22 +336,41 @@ function Line({ segments, color, size, marginTop }: { segments: Segment[]; color
         marginTop,
       }}
     >
-      {segments.map((segment, index) => (
-        <span
-          key={index}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            color: toneColor(segment.tone, color),
-            fontWeight: segment.tone === 'soft' ? 700 : 800,
-            whiteSpace: 'pre',
-          }}
-        >
-          {segment.icon ? <SegmentIcon icon={segment.icon} size={Math.round(size * 0.8)} color={toneColor(segment.tone, color)} /> : null}
-          {segment.text}
-        </span>
+      {groupsOf(segments).map((group, groupIndex) => (
+        <div key={groupIndex} style={{ display: 'flex', alignItems: 'center' }}>
+          {group.map((segment, index) => (
+            <SegmentText key={index} segment={segment} color={color} size={size} />
+          ))}
+        </div>
       ))}
     </div>
+  )
+}
+
+function groupsOf(segments: Segment[]): Segment[][] {
+  return segments.reduce<Segment[][]>((groups, segment, index) => {
+    const previous = segments[index - 1]
+    const last = groups.at(-1)
+    if (last && previous?.text === ' · ') last.push(segment)
+    else groups.push([segment])
+    return groups
+  }, [])
+}
+
+function SegmentText({ segment, color, size }: { segment: Segment; color: string; size: number }) {
+  return (
+    <span
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 8,
+        color: toneColor(segment.tone, color),
+        fontWeight: segment.tone === 'soft' ? 700 : 800,
+        whiteSpace: 'pre',
+      }}
+    >
+      {segment.icon ? <SegmentIcon icon={segment.icon} size={Math.round(size * 0.8)} color={toneColor(segment.tone, color)} /> : null}
+      {segment.text}
+    </span>
   )
 }
