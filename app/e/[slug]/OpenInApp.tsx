@@ -9,10 +9,12 @@ import type { Messages } from '@/lib/messages'
 
 export function OpenInApp({
   slug,
+  itemQuery,
   inviteUrl,
   messages,
 }: {
   slug: string
+  itemQuery: string
   inviteUrl: string
   messages: Messages
 }) {
@@ -21,9 +23,9 @@ export function OpenInApp({
 
   useEffect(() => {
     if (platform === 'android') {
-      window.location.replace(eventDeepLink(slug))
+      window.location.replace(eventDeepLink(slug, itemQuery))
     }
-  }, [platform, slug])
+  }, [platform, slug, itemQuery])
 
   async function copyInviteUrl() {
     try {
@@ -37,7 +39,7 @@ export function OpenInApp({
     <div className="mt-10 flex w-full flex-col items-center gap-4">
       {platform !== 'desktop' && (
         <a
-          href={platform === 'android' ? eventAndroidIntentLink(slug) : eventDeepLink(slug)}
+          href={platform === 'android' ? eventAndroidIntentLink(slug, itemQuery) : eventDeepLink(slug, itemQuery)}
           onClick={() => track('open_in_app_click', { platform })}
           className="w-full max-w-[300px] rounded-[15px] bg-terracotta px-6 py-[14px] text-[16px] font-bold text-on-dark shadow-[0_4px_0_var(--color-terracotta-dk)] transition-all active:translate-y-1 active:shadow-none"
         >

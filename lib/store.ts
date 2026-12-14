@@ -3,12 +3,12 @@ export const APP_STORE_URL = 'https://apps.apple.com/fr/app/komogo/id6801566470'
 
 const APP_SCHEME = 'komogo'
 
-export function eventDeepLink(slug: string) {
-  return `${APP_SCHEME}://e/${slug}`
+export function eventDeepLink(slug: string, query = '') {
+  return `${APP_SCHEME}://e/${slug}${query}`
 }
 
-export function eventAndroidIntentLink(slug: string) {
-  return `intent://e/${slug}#Intent;scheme=${APP_SCHEME};package=fr.komogo.app;S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`
+export function eventAndroidIntentLink(slug: string, query = '') {
+  return `intent://e/${slug}${query}#Intent;scheme=${APP_SCHEME};package=fr.komogo.app;S.browser_fallback_url=${encodeURIComponent(PLAY_STORE_URL)};end`
 }
 
 export function authConfirmDeepLink(search: string) {
