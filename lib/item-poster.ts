@@ -7,8 +7,6 @@ import type {
   TransportPreview,
 } from './item-types'
 
-const TIME_ZONE = 'Europe/Paris'
-
 export type Tone = 'ink' | 'soft' | 'accent'
 
 export type Segment = { text: string; tone: Tone; icon?: 'check' | 'star' }
@@ -67,34 +65,52 @@ function dayOfDate(isoDate: string): string {
   })
 }
 
-function dayOfTimestamp(timestamp: string): string {
-  return new Date(timestamp).toLocaleDateString('fr-FR', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    timeZone: TIME_ZONE,
-  })
-}
+const DATE_ONLY_CLOCK = '00:00'
 
 export function hourLabel(hours: number, minutes: number): string {
   return minutes === 0 ? `${hours}h` : `${hours}h${String(minutes).padStart(2, '0')}`
 }
 
-function hourOfTimestamp(timestamp: string): string {
-  const parts = new Intl.DateTimeFormat('fr-FR', {
-    hour: 'numeric',
-    minute: 'numeric',
-    hourCycle: 'h23',
-    timeZone: TIME_ZONE,
-  }).formatToParts(new Date(timestamp))
-  const hours = Number(parts.find((part) => part.type === 'hour')?.value ?? 0)
-  const minutes = Number(parts.find((part) => part.type === 'minute')?.value ?? 0)
-  return hourLabel(hours, minutes)
-}
-
 function hourOfClock(clock: string): string {
   const [hours = 0, minutes = 0] = clock.split(':').map(Number)
   return hourLabel(hours, minutes)
+}
+
+export function legHour(timestamp: string | null): string | null {
+  const clock = timestamp?.slice(11, 16)
+  return !clock || clock === DATE_ONLY_CLOCK ? null : hourOfClock(clock)
+}
+
+function legDay(timestamp: string): string {
+  return dayOfDate(timestamp.slice(0, 10))
+}
+
+const MODE_LABELS: Record<string, string> = {
+  car: 'Voiture',
+  train: 'Train',
+  bus: 'Bus',
+  plane: 'Avion',
+  rental: 'Location',
+}
+
+function modeLabel(mode: string): string {
+  return MODE_LABELS[mode] ?? 'Trajet'
+}
+
+export function transportTitle(preview: TransportPreview): string {
+  const label = preview.title.trim()
+  if (label) return label
+  const mode = modeLabel(preview.mode)
+  const from = preview.departure_city?.trim()
+  const to = preview.arrival_city?.trim()
+  if (from && to) return `${mode} ${from} → ${to}`
+  if (from) return `${mode} de ${from}`
+  if (to) return `${mode} à ${to}`
+  return mode
+}
+
+export function itemTitle(preview: ItemPreview): string {
+  return preview.module === 'transport' ? transportTitle(preview) : preview.title.trim()
 }
 
 export function priceLabel(amount: number): string {
@@ -110,29 +126,32 @@ function transportPoster(preview: TransportPreview): Partial<Poster> {
   const stops: Stop[] = []
   if (preview.departure_city) {
     stops.push({
-      time: preview.departure_time ? hourOfTimestamp(preview.departure_time) : null,
+      time: legHour(preview.departure_time),
       place: truncate(preview.departure_city, 28),
     })
   }
   if (preview.arrival_city) {
     stops.push({
-      time: preview.arrival_time ? hourOfTimestamp(preview.arrival_time) : null,
+      time: legHour(preview.arrival_time),
       place: truncate(preview.arrival_city, 28),
     })
   }
-  const aboard: Segment[] = [{ text: `${preview.occupant_count} à bord`, tone: 'ink' }]
+  const lines: Segment[][] = [[{ text: `${preview.occupant_count} à bord`, tone: 'ink' }]]
   if (preview.total_seats != null) {
     const free = Math.max(0, preview.total_seats - preview.occupant_count)
-    aboard.push({ text: ' · ', tone: 'soft' })
-    aboard.push({
-      text: free === 0 ? 'complet' : plural(free, 'place libre', 'places libres'),
-      tone: 'accent',
-    })
+    lines.push([
+      {
+        text: free === 0 ? 'Complet' : plural(free, 'place libre', 'places libres'),
+        tone: 'accent',
+      },
+    ])
   }
+  const label = preview.title.trim()
   return {
-    dateChip: preview.departure_time ? { day: dayOfTimestamp(preview.departure_time), hour: null } : null,
+    title: truncate(label || modeLabel(preview.mode), TITLE_MAX),
+    dateChip: preview.departure_time ? { day: legDay(preview.departure_time), hour: null } : null,
     stops,
-    lines: [aboard],
+    lines,
   }
 }
 
@@ -279,7 +298,7 @@ export function posterOf(preview: ItemPreview): Poster {
   return {
     module: preview.module,
     kindLabel: KIND_LABELS[preview.module],
-    title: truncate(preview.title, TITLE_MAX),
+    title: truncate(itemTitle(preview), TITLE_MAX),
     komoTitle: truncate(preview.komo_title, 40),
     dateChip: null,
     photoUrl: null,

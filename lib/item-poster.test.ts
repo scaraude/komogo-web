@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ActivityPreview, LodgingPreview, MealPreview, TransportPreview } from './item-types'
-import { hourLabel, itemDescription, lodgingStay, posterOf, titleFontSize, truncate } from './item-poster'
+import { hourLabel, itemDescription, itemTitle, lodgingStay, posterOf, titleFontSize, truncate } from './item-poster'
 
 const transport: TransportPreview = {
   module: 'transport',
@@ -68,19 +68,39 @@ const lodging: LodgingPreview = {
 const lineTexts = (lines: { text: string }[][]) => lines.map((line) => line.map((segment) => segment.text).join(''))
 
 describe('posterOf', () => {
-  it('donne les heures de Paris et les places libres du trajet', () => {
+  it("donne l'heure saisie et les places libres du trajet", () => {
     const poster = posterOf(transport)
     expect(poster.kindLabel).toBe('Trajet')
     expect(poster.dateChip).toEqual({ day: 'ven. 29 janv.', hour: null })
     expect(poster.stops).toEqual([
-      { time: '16h30', place: 'Lyon' },
-      { time: '19h15', place: 'Chamonix' },
+      { time: '15h30', place: 'Lyon' },
+      { time: '18h15', place: 'Chamonix' },
     ])
-    expect(lineTexts(poster.lines)).toEqual(['3 à bord · 1 place libre'])
+    expect(lineTexts(poster.lines)).toEqual(['3 à bord', '1 place libre'])
   })
 
   it('dit complet quand il ne reste aucune place', () => {
-    expect(lineTexts(posterOf({ ...transport, occupant_count: 4 }).lines)).toEqual(['4 à bord · complet'])
+    expect(lineTexts(posterOf({ ...transport, occupant_count: 4 }).lines)).toEqual(['4 à bord', 'Complet'])
+  })
+
+  it("n'affiche pas d'heure pour un trajet à caler", () => {
+    const poster = posterOf({
+      ...transport,
+      departure_time: '2026-12-30T00:00:00+00:00',
+      arrival_time: null,
+    })
+    expect(poster.dateChip).toEqual({ day: 'mer. 30 déc.', hour: null })
+    expect(poster.stops).toEqual([
+      { time: null, place: 'Lyon' },
+      { time: null, place: 'Chamonix' },
+    ])
+  })
+
+  it('nomme un trajet sans nom par son mode et ses villes', () => {
+    const unnamed = { ...transport, title: '' }
+    expect(posterOf(unnamed).title).toBe('Voiture')
+    expect(itemTitle(unnamed)).toBe('Voiture Lyon → Chamonix')
+    expect(itemTitle({ ...unnamed, mode: 'other', arrival_city: null })).toBe('Trajet de Lyon')
   })
 
   it("affiche l'heure de l'activité dans l'étiquette et le prix gratuit", () => {

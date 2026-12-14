@@ -3,7 +3,7 @@ import Image from 'next/image'
 import { notFound } from 'next/navigation'
 import { getEventPreview } from '@/lib/event-preview'
 import { getItemPreview } from '@/lib/item-preview'
-import { itemDescription } from '@/lib/item-poster'
+import { itemDescription, itemTitle } from '@/lib/item-poster'
 import { itemImagePath, sharedItemOf, sharedItemQuery } from '@/lib/shared-item'
 import { formatEventDates } from '@/lib/format'
 import { clientEnv } from '@/lib/env/client'
@@ -36,7 +36,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
     })
     if (item) {
       return previewMetadata(
-        `${item.title} · ${item.komo_title}`,
+        `${itemTitle(item)} · ${item.komo_title}`,
         itemDescription(item),
         `${clientEnv.siteUrl}${itemImagePath(slug, shared)}`,
       )
