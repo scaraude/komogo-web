@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { track } from '@vercel/analytics'
-import { eventAndroidIntentLink, eventDeepLink } from '@/lib/store'
+import { eventAndroidIntentLink, eventDeepLink, eventWebAppLink } from '@/lib/store'
 import { StoreButtons } from '@/app/DownloadSection'
 import { usePlatform } from '@/app/usePlatform'
 import type { Messages } from '@/lib/messages'
@@ -48,6 +48,14 @@ export function OpenInApp({
       )}
 
       <StoreButtons platform={platform} context="interstitial" messages={messages} />
+
+      <a
+        href={eventWebAppLink(slug, itemQuery)}
+        onClick={() => track('continue_in_browser_click', { platform })}
+        className="w-full max-w-[300px] rounded-[15px] border-2 border-ink px-6 py-[12px] text-[15px] font-bold text-ink transition-all active:translate-y-[2px]"
+      >
+        {messages.continueInBrowser}
+      </a>
 
       <div className="mt-4 w-full max-w-[320px] rounded-[18px] border border-line-2 bg-card p-4 text-left">
         <p className="text-[13px] leading-[1.5] text-body">
