@@ -40,8 +40,9 @@ jobs:
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       # Build de prod : certaines erreurs (props non sérialisables, cf. #73) ne sortent qu'au rendu.
       - run: pnpm build
-      - name: Tests e2e contre le build
+      - name: Tests e2e et healthcheck contre le build
         run: |
           pnpm start &
           for i in $(seq 1 30); do curl -s -o /dev/null "$BASE_URL" && break; sleep 1; done
           node test-e2e.mjs
+          ./healthcheck.sh

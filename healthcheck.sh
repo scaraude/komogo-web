@@ -28,7 +28,7 @@ check() {
 check 'Landing' "$BASE/" '>Crew. Plan.'
 if [ -n "${TEST_EVENT_SLUG:-}" ]; then
   # Passe par la RPC get_event_preview, dont le schéma vit dans le repo de l'app.
-  check 'Interstitiel d’invitation' "$BASE/e/$TEST_EVENT_SLUG" '>Ton crew t'
+  check 'Interstitiel d’invitation' "$BASE/e/$TEST_EVENT_SLUG" '>On t'
 else
   echo "❌ TEST_EVENT_SLUG absent"
   failures=$((failures + 1))
