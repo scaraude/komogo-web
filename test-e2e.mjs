@@ -88,14 +88,31 @@ async function run() {
   })
 
   if (TEST_EVENT_SLUG) {
-    await check('Interstitiel affiche le Komo et le store', async () => {
+    await check('Invitation sur ordinateur : le Komo et le navigateur', async () => {
       await page.goto(`${BASE}/e/${TEST_EVENT_SLUG}`, { waitUntil: 'networkidle' })
       const main = await page.textContent('main')
-      if (!main.includes("Ton crew t'invite")) throw new Error('page inattendue (erreur ?)')
-      const body = await page.content()
-      if (!body.includes('play.google.com')) throw new Error('lien store absent')
+      if (!main.includes("On t'attend")) throw new Error('page inattendue (erreur ?)')
       const title = await page.textContent('h1')
       if (!title.trim()) throw new Error('titre vide')
+      if (!(await page.$(`a[href^="https://app.komogo.fr/e/${TEST_EVENT_SLUG}"]`))) throw new Error('lien navigateur absent')
+    })
+
+    await check('Invitation sur iPhone : le bouton passe par le domaine associé', async () => {
+      const iphone = await browser.newContext({
+        userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',
+      })
+      const mobile = await iphone.newPage()
+      await mobile.goto(`${BASE}/e/${TEST_EVENT_SLUG}`, { waitUntil: 'networkidle' })
+      if (!(await mobile.$(`a[href="https://komogo.fr/e/${TEST_EVENT_SLUG}?install=1"]`))) throw new Error('bouton « Rejoindre dans l’app » absent')
+      await iphone.close()
+    })
+
+    await check('?install=1 renvoie un iPhone vers l’App Store', async () => {
+      const res = await fetch(`${BASE}/e/${TEST_EVENT_SLUG}?install=1`, {
+        redirect: 'manual',
+        headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' },
+      })
+      if (!res.headers.get('location')?.startsWith('https://apps.apple.com/')) throw new Error(`status ${res.status}`)
     })
 
     await check('Image OG répond 200', async () => {
