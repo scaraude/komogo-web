@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { alreadyIn, messagesFor } from './messages'
+import { crewCount, messagesFor } from './messages'
 
 describe('messagesFor', () => {
   it('ne contient que des chaînes, transmissibles aux Client Components', () => {
@@ -11,11 +11,11 @@ describe('messagesFor', () => {
   })
 })
 
-describe('alreadyIn', () => {
+describe('crewCount', () => {
   it('accorde selon le nombre de partants', () => {
-    expect(alreadyIn(messagesFor('fr'), 1)).toBe('déjà 1 partant·e')
-    expect(alreadyIn(messagesFor('fr'), 4)).toBe('déjà 4 partant·es')
-    expect(alreadyIn(messagesFor('en'), 1)).toBe('1 already in')
-    expect(alreadyIn(messagesFor('en'), 4)).toBe('4 already in')
+    expect(crewCount(messagesFor('fr'), 1)).toBe('1 partant·e')
+    expect(crewCount(messagesFor('fr'), 4)).toBe('4 partant·es')
+    expect(crewCount(messagesFor('en'), 1)).toBe('1 going')
+    expect(crewCount(messagesFor('en'), 4)).toBe('4 going')
   })
 })

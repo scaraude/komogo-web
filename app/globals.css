@@ -19,6 +19,8 @@
   --color-terracotta-line: #f0c2ba;
 
   /* Oranges secondaires (accents, dégradés, hover — charte KOMO) */
+  --color-sunset: #fa8e6e;          /* haut de page d'un Komo dans l'app */
+  --color-sunset-soft: #fbd9a8;
   --color-orange: #ff5e41;         /* orange clair — accent secondaire, dégradés */
   --color-orange-bright: #fe7a5d;  /* orange vif — icônes, éléments d'action */
   --color-orange-soft: #ff9f8c;    /* orange pastel — fonds doux, états hover */
