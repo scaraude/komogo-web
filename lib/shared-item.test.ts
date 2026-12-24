@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { itemImagePath, sharedItemOf, sharedItemQuery } from './shared-item'
+import { itemImagePath, linkQuery, sharedItemOf, sharedItemQuery } from './shared-item'
 
 const ITEM = '60000000-0000-4000-8000-000000000001'
 
@@ -27,6 +27,16 @@ describe('liens', () => {
   it('garde la feuille et l’élément pour l’app', () => {
     expect(sharedItemQuery({ module: 'lodging', item: ITEM, version: 'a' })).toBe(`?sheet=lodging&item=${ITEM}`)
     expect(sharedItemQuery(null)).toBe('')
+  })
+
+  it('garde la question posée par une relance', () => {
+    for (const sheet of ['presence', 'dates', 'accommodation']) {
+      expect(linkQuery({ sheet })).toBe(`?sheet=${sheet}`)
+    }
+    expect(linkQuery({ sheet: 'lodging', item: ITEM, v: 'a' })).toBe(`?sheet=lodging&item=${ITEM}`)
+    expect(linkQuery({ sheet: 'meal' })).toBe('')
+    expect(linkQuery({ sheet: '"><script>' })).toBe('')
+    expect(linkQuery({})).toBe('')
   })
 
   it("recopie la version dans l'URL de l'image", () => {
