@@ -6,7 +6,7 @@ import QRCode from 'qrcode'
 import { getEventPreview } from '@/lib/event-preview'
 import { getItemPreview } from '@/lib/item-preview'
 import { itemDescription, itemTitle } from '@/lib/item-poster'
-import { itemImagePath, sharedItemOf, sharedItemQuery } from '@/lib/shared-item'
+import { itemImagePath, linkQuery, sharedItemOf } from '@/lib/shared-item'
 import { crewOf, eventDatesLabel, previewDescription } from '@/lib/invitation'
 import { clientEnv } from '@/lib/env/client'
 import { crewCount, messagesFor } from '@/lib/messages'
@@ -33,8 +33,9 @@ function previewMetadata(title: string, description: string, image: string, appA
 
 export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   const { slug } = await params
-  const shared = sharedItemOf(await searchParams)
-  const appArgument = eventShareLink(slug, sharedItemQuery(shared))
+  const search = await searchParams
+  const shared = sharedItemOf(search)
+  const appArgument = eventShareLink(slug, linkQuery(search))
 
   if (shared) {
     const item = await getItemPreview(slug, shared.module, shared.item).catch((error: unknown) => {
@@ -74,7 +75,7 @@ export default async function EventInvitationPage({ params, searchParams }: Page
   const search = await searchParams
   await redirectToStoreWhenAsked(search)
 
-  const itemQuery = sharedItemQuery(sharedItemOf(search))
+  const itemQuery = linkQuery(search)
   const event = await getEventPreview(slug)
   if (!event) notFound()
 

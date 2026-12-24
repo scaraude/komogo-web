@@ -24,6 +24,15 @@ export function sharedItemQuery(shared: SharedItem | null): string {
   return `?${new URLSearchParams({ sheet: shared.module, item: shared.item }).toString()}`
 }
 
+const ASKED_SHEETS = ['presence', 'dates', 'accommodation'] as const
+
+export function linkQuery(searchParams: Record<string, SearchValue>): string {
+  const shared = sharedItemOf(searchParams)
+  if (shared) return sharedItemQuery(shared)
+  const asked = ASKED_SHEETS.find((sheet) => sheet === single(searchParams.sheet))
+  return asked ? `?sheet=${asked}` : ''
+}
+
 export function itemImagePath(slug: string, shared: SharedItem): string {
   const path = `/api/og/${encodeURIComponent(slug)}/${shared.module}/${shared.item}`
   return shared.version ? `${path}?v=${shared.version}` : path
